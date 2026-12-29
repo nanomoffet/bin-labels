@@ -22,9 +22,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import io.github.nanomoffet.bins.data.Repository
 import io.github.nanomoffet.bins.ui.BinDetailScreen
 import io.github.nanomoffet.bins.ui.BinListScreen
+import io.github.nanomoffet.bins.ui.HistoryScreen
 import io.github.nanomoffet.bins.ui.SettingsScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -71,11 +74,25 @@ private fun BinsNav(linkedCode: MutableStateFlow<String?>) {
             BinListScreen(
                 repo = repo,
                 onOpen = { nav.navigate("bin/$it") },
+                onScanned = { nav.navigate("bin/$it?scan=true") },
                 onSettings = { nav.navigate("settings") },
             )
         }
-        composable("bin/{code}") { entry ->
-            BinDetailScreen(repo = repo, code = entry.arguments?.getString("code").orEmpty(), onBack = { nav.popBackStack() })
+        composable(
+            "bin/{code}?scan={scan}",
+            arguments = listOf(navArgument("scan") { type = NavType.BoolType; defaultValue = false }),
+        ) { entry ->
+            val binCode = entry.arguments?.getString("code").orEmpty()
+            BinDetailScreen(
+                repo = repo, code = binCode, scanMode = entry.arguments?.getBoolean("scan") == true,
+                onBack = { nav.popBackStack() },
+                onHistory = { nav.navigate("history/$binCode") },
+                // Replace this bin with the next scanned one, so Back returns to the list, not through every bin.
+                onScanNext = { next -> nav.navigate("bin/$next?scan=true") { popUpTo("bins") } },
+            )
+        }
+        composable("history/{code}") { entry ->
+            HistoryScreen(repo = repo, code = entry.arguments?.getString("code").orEmpty(), onBack = { nav.popBackStack() })
         }
         composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }) }
     }

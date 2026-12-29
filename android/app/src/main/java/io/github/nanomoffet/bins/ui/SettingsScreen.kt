@@ -51,6 +51,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     var user by remember { mutableStateOf(current.user) }
     var password by remember { mutableStateOf(current.password) }
     var result by remember { mutableStateOf<String?>(null) }
+    var name by remember { mutableStateOf(app.settings.clientName.value) }
     val status by app.repo.syncStatus.collectAsStateWithLifecycle()
     val labelBase by app.settings.labelBase.collectAsStateWithLifecycle()
 
@@ -77,12 +78,25 @@ fun SettingsScreen(onBack: () -> Unit) {
             result?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
 
             HorizontalDivider()
+            Text("This phone", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(name, { name = it }, label = { Text("Name shown in bin history") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                supportingText = { Text("Changes made on this phone are listed under this name. If the server has logins, your username is shown too.") })
+            OutlinedButton(onClick = { app.settings.setClientName(name); name = app.settings.clientName.value; toast(context, "Saved") },
+                enabled = name.trim() != app.settings.clientName.value) { Text("Save name") }
+
+            HorizontalDivider()
             Text("Opening labels in the app", style = MaterialTheme.typography.titleMedium)
             Text(
                 "Scan labels with the scan button in this app. To make your phone's camera open label links " +
                     "here too, turn on this app's link in “Open by default”." +
                     (labelBase?.let { "\n\nLabels point to: $it" } ?: ""),
                 style = MaterialTheme.typography.bodyMedium,
+            )
+            if (labelBase?.let(::hostIsIp) == true) Text(
+                "Labels point to an IP address. If it changes, printed labels stop working, so set the server's " +
+                    "BASE_URL to a hostname before printing many. (Scanning with this app still works, because it only reads the bin code.)",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
             )
             if (Build.VERSION.SDK_INT >= 31) {
                 OutlinedButton(onClick = {
@@ -92,4 +106,9 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
         }
     }
+}
+
+private fun hostIsIp(url: String): Boolean {
+    val host = Uri.parse(url).host ?: return false
+    return host.matches(Regex("""\d{1,3}(\.\d{1,3}){3}""")) || host.contains(':')
 }

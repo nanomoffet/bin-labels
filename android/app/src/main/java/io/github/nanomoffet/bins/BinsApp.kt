@@ -30,7 +30,9 @@ class BinsApp : Application(), ImageLoaderFactory {
         super.onCreate()
         settings = Settings(this)
         api = Api(settings)
-        val db = Room.databaseBuilder(this, AppDatabase::class.java, "bins.db").build()
+        val db = Room.databaseBuilder(this, AppDatabase::class.java, "bins.db")
+            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .build()
         repo = Repository(this, db, api, settings) { SyncWorker.enqueue(this) }
         SyncWorker.schedulePeriodic(this)
     }

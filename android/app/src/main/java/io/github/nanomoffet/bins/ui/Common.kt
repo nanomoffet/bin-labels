@@ -57,7 +57,7 @@ fun SyncBanner(repo: Repository) {
     val pending by repo.pendingCount.collectAsStateWithLifecycle(0)
     val (icon, text) = when {
         status.error != null -> Icons.Default.CloudOff to buildString {
-            append("Offline")
+            append("Not synced")
             if (pending > 0) append(" · $pending change${if (pending == 1) "" else "s"} saved on this phone")
             append("\n${status.error}")
         }

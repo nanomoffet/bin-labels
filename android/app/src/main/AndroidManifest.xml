@@ -23,8 +23,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Label links (http://<linkHost>/b/<code>). Enable under App info > Open by default. -->
-            <intent-filter>
+            <!-- Label links (http(s)://<linkHost>/b/<code>). On an https host whose server publishes
+                 /.well-known/assetlinks.json (ANDROID_CERT_SHA256) Android verifies this and opens
+                 links here automatically; otherwise enable it under App info > Open by default. -->
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />

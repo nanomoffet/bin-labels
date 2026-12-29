@@ -1,0 +1,6 @@
+# HTTPS front door for the app (docker compose --profile https). Caddy gets
+# and renews the certificate for $DOMAIN by itself.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy bins:3000
+}
