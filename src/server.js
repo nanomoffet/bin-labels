@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import express from 'express';
@@ -110,6 +111,32 @@ app.get('/b/:code/qr.svg', async (req, res) => {
   res.type('image/svg+xml').send(await qrSvg(req.bin));
 });
 
+// ---- JSON API for the Android app (see db.js "Sync API") ----
+const api = express.Router();
+api.use(express.json({ limit: '1mb' }));
+
+api.get('/snapshot', (_req, res) => {
+  res.json({ baseUrl: BASE_URL, serverTime: new Date().toISOString(), bins: db.snapshot() });
+});
+
+// Body: {ops: [{id, type, ...}]}. Applied in order; each result reports
+// applied / duplicate (already applied earlier) / rejected (dropped for good).
+api.post('/ops', (req, res) => {
+  const ops = Array.isArray(req.body?.ops) ? req.body.ops.slice(0, 500) : [];
+  res.json({ results: ops.map((op) => db.applyOp(op)) });
+});
+
+// Multipart: fields opId, code, uid + file "photo".
+api.post('/photos', upload.single('photo'), (req, res) => {
+  const { opId, code, uid } = req.body ?? {};
+  if (!req.file) return res.status(400).json({ id: opId, status: 'rejected', error: 'no image file' });
+  const result = db.applyPhotoUpload({ opId, code, uid, filename: req.file.filename });
+  if (result.status !== 'applied') fs.rm(req.file.path, { force: true }, () => {});
+  res.json(result);
+});
+
+app.use('/api', api);
+
 app.get('/labels', async (req, res) => {
   const codes = [].concat(req.query.bin ?? []);
   const bins = codes.length ? db.getBinsByCodes(codes) : db.listBins();
@@ -118,8 +145,9 @@ app.get('/labels', async (req, res) => {
   res.send(views.labelsPage({ labels, size }));
 });
 
-app.use((err, _req, res, _next) => {
+app.use((err, req, res, _next) => {
   console.error(err);
+  if (req.path.startsWith('/api/')) return res.status(err.status || 500).json({ status: 'error', error: err.message });
   const msg = err instanceof multer.MulterError ? `Upload failed: ${err.message}` : 'Something went wrong.';
   res.status(err instanceof multer.MulterError ? 400 : 500).send(views.messagePage('Error', msg));
 });
