@@ -28,6 +28,35 @@ Requires Node 22.13+ (uses the built-in `node:sqlite`, no native build).
     scale 100%, headers/footers off. Feed sheets via the rear/manual tray.
   - **1.5″ / 2″ / 3″**: many labels per letter page; cut on the dashed lines
 
+## Android app
+
+A native app (Kotlin, Jetpack Compose) lives in [`android/`](android/). It keeps a
+full copy of every bin on the phone, so browsing, search and edits work with no
+connection; edits queue up and sync to the server when it's reachable.
+
+- Scan labels with the in-app scanner (Google code scanner, no camera permission)
+- Add items, change quantities, take or pick photos, create/edit/delete bins
+- Background sync after each edit and every ~15 minutes
+- Label links can open straight in the app: App info → Open by default → add link
+
+**Build and install** (needs JDK 17+ and the Android SDK):
+
+```sh
+cd android
+./gradlew assembleRelease            # app/build/outputs/apk/release/app-release.apk
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Set the label host the app claims links for with `-Pbins.linkHost=<host>`
+(default `192.168.4.33`; also the app's default server, port 3000). The server
+address can be changed in the app's Settings.
+
+**How sync works:** each edit is stored locally and as an operation in an
+outbox (`POST /api/ops`). Operations carry a unique id (retries are safe) and
+describe intent (`qty +1`), so edits from several people merge. After the outbox
+drains the app replaces its copy with `GET /api/snapshot`. If the server rejects
+an op (e.g. the bin was deleted elsewhere) it is dropped and the app says so.
+
 ## Configuration
 
 | Variable       | Default                    | Purpose |
