@@ -1,0 +1,106 @@
+:root {
+  --bg: #f6f5f2; --card: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
+  --accent: #2f6f4f; --accent-ink: #fff; --danger: #b3261e; --mark: #fff1a8;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161617; --card: #222224; --ink: #ececee; --muted: #9b9ba1; --line: #34343a; --accent: #5fb38a; --accent-ink: #0d1f16; --mark: #5a4d00; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+a { color: var(--accent); }
+h1, h2 { margin: 0 0 12px; line-height: 1.2; }
+h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; }
+
+.top { display: flex; gap: 12px; align-items: center; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; }
+.brand { font-weight: 700; text-decoration: none; color: var(--ink); font-size: 1.1rem; }
+.topsearch { flex: 1; }
+.topsearch input { width: 100%; }
+
+input, select, textarea, button { font: inherit; color: inherit; }
+input, select, textarea { padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-width: 0; }
+button { padding: 9px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); cursor: pointer; font-weight: 600; }
+button.danger { background: var(--danger); color: #fff; }
+button.x { background: none; color: var(--muted); padding: 4px 8px; font-weight: 400; }
+button.x:hover { color: var(--danger); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+details.card > summary { cursor: pointer; font-weight: 600; }
+details.card[open] > summary { margin-bottom: 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.stack { display: grid; gap: 10px; margin-bottom: 12px; }
+.stack label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+.grid2 { display: grid; gap: 8px; grid-template-columns: 1fr 1fr auto; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+.muted { color: var(--muted); } .small { font-size: .85rem; }
+code { word-break: break-all; }
+
+.bins { list-style: none; padding: 0; margin: 0; }
+.bins li { display: flex; gap: 10px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+.bins li > a, .bins li > div { flex: 1; }
+.bins a { font-weight: 600; text-decoration: none; }
+.pick { display: flex; align-items: center; }
+.selall { display: inline-block; margin-bottom: 8px; color: var(--muted); font-size: .9rem; }
+.num { color: var(--muted); font-weight: 500; }
+.loc { color: var(--muted); font-size: .9rem; margin-left: 8px; }
+.loc.big { margin: 0; font-size: 1rem; }
+.preview { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+.binhead { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.notes { white-space: pre-wrap; }
+.qr { display: grid; justify-items: center; gap: 2px; font-size: .75rem; text-decoration: none; flex: none; }
+.qr svg { width: 92px; height: 92px; background: #fff; border-radius: 6px; }
+
+.additem { display: grid; grid-template-columns: 1fr 72px auto; gap: 8px; margin-bottom: 8px; }
+.items { list-style: none; margin: 0; padding: 0; }
+.items li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.items li:last-child { border-bottom: 0; }
+.iname { flex: 1; overflow-wrap: anywhere; }
+.qty { display: flex; align-items: center; gap: 6px; }
+.qty button { padding: 2px 10px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+.qty span { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.photos figure { margin: 0; position: relative; }
+.photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+.photos form { position: absolute; top: 4px; right: 4px; }
+.photos .x { background: rgba(0,0,0,.55); color: #fff; border-radius: 6px; }
+
+/* ---- Label sheet ---- */
+.toolbar { margin-bottom: 16px; }
+.sheet { display: flex; flex-wrap: wrap; gap: 0; color: #000; }
+.sheet .label { display: flex; align-items: center; gap: .12in; padding: .12in; border: 1px dashed #aaa; break-inside: avoid; page-break-inside: avoid; background: #fff; }
+.sheet svg { width: var(--qr); height: var(--qr); flex: none; }
+.ltext { width: var(--txt); overflow: hidden; }
+.lnum { font-weight: 800; font-size: calc(var(--qr) * .22); line-height: 1; }
+.lname { font-weight: 700; font-size: calc(var(--qr) * .12); line-height: 1.15; margin-top: .04in; overflow-wrap: anywhere; }
+.lloc { font-size: calc(var(--qr) * .085); margin-top: .03in; }
+.lcode { font: calc(var(--qr) * .075) ui-monospace, monospace; color: #555; margin-top: .03in; }
+.size-small  { --qr: 1.5in; --txt: 1.3in; }
+.size-medium { --qr: 2in;   --txt: 1.7in; }
+.size-large  { --qr: 3in;   --txt: 2.4in; }
+
+@media print {
+  @page { margin: .4in; }
+  .no-print { display: none !important; }
+  body, main { background: #fff; margin: 0; padding: 0; max-width: none; }
+}
+
+/* 4x6 pre-cut sticker: one label per page, portrait. 0.3in inset keeps
+   content inside the printable area of printers that can't print edge to edge. */
+.sheet.size-4x6 { --qr: 2.9in; --txt: 3.4in; display: block; }
+.size-4x6 .label { width: 4in; height: 6in; padding: .3in; flex-direction: column; justify-content: center; gap: .15in;
+  text-align: center; overflow: hidden; border: 1px solid #ccc; border-radius: .15in; margin: 0 0 16px; break-after: page; page-break-after: always; }
+.size-4x6 .ltext { width: var(--txt); }
+.size-4x6 .lnum  { font-size: .9in; }
+.size-4x6 .lname { font-size: .36in; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.size-4x6 .lname.long  { font-size: .28in; }
+.size-4x6 .lname.xlong { font-size: .22in; }
+.size-4x6 .lloc  { font-size: .22in; }
+.size-4x6 .lcode { font-size: .16in; }
+.size-4x6 .label:last-child { break-after: auto; page-break-after: auto; }
+@media print { .size-4x6 .label { border: 0; border-radius: 0; margin: 0; } }

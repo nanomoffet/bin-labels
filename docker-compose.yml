@@ -1,0 +1,15 @@
+services:
+  bins:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # The address printed in every QR code. Use a stable hostname you control.
+      BASE_URL: ${BASE_URL:-http://bins.home.arpa:3000}
+      # Set both to require a login (do this before exposing to the internet).
+      APP_USER: ${APP_USER:-}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+    volumes:
+      # Where the database and photos live on the host. Back up this folder.
+      - ${DATA_PATH:-./data}:/data
